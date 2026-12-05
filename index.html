@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jairus Paglinawan - IT student and aspiring web developer from Davao. Portfolio, projects and Davao tour.">
+    <meta name="theme-color" content="#0A0A0D">
+    <meta property="og:title" content="Jairus Paglinawan | Portfolio">
+    <meta property="og:description" content="IT student and aspiring web developer from Davao.">
+    <meta property="og:type" content="website">
+
+    <title>Jairus Paglinawan | Portfolio</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="orbs" aria-hidden="true">
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+    </div>
+
+    <a href="#main" class="skip-link">Skip to content</a>
+
+    <header class="navbar">
+        <a href="#home" class="logo" aria-label="Home">JP<span>.</span></a>
+
+        <nav class="nav-links" id="navLinks" aria-label="Main">
+            <a href="#home" class="active">Home</a>
+            <a href="#about">About</a>
+            <a href="#credentials">Credentials</a>
+            <a href="#projects">Projects</a>
+            <a href="#davao-tour">Davao Tour</a>
+            <a href="#contact">Contact</a>
+        </nav>
+
+        <a href="#contact" class="nav-button">Let's Talk ↗</a>
+
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">☰</button>
+    </header>
+
+    <main id="main">
+
+        <!-- HOME -->
+        <section class="hero" id="home">
+            <div class="hero-content">
+                <p class="hero-label"><span class="status-dot"></span>AVAILABLE FOR OPPORTUNITIES</p>
+
+                <h1>Hello, I'm <span>Jairus</span>.<br>Aspiring Web Developer.</h1>
+                <div class="hero-buttons">
+                    <a href="#projects" class="primary-button">Explore My Work ↗</a>
+                    <a href="#about" class="secondary-button">More About Me</a>
+                </div>
+
+                <div class="hero-socials">
+                    <span>FIND ME ON 🖝</span>
+                    <!-- EDIT: put your real profile links -->
+                    <a href="https://facebook.com/jairusssszx" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+                    <a href="https://github.com/Jairus28" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    <a href="https://instagram.com/justcallme.jai/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <div class="image-frame">
+                    <!-- TIP: rename profile.webp.jpg to profile.jpg and update this path -->
+                    <img src="profile.webp.jpg" alt="Portrait of Jairus Paglinawan" class="profile-photo" width="396" height="440">
+                </div>
+                <div class="floating-card">
+                    <span class="floating-icon">✦</span>
+                    <div>
+                        <strong>IT Student</strong>
+                        <small>Future Developer</small>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="about-section">
+            <div class="section-heading reveal">
+                <span class="section-label">GET TO KNOW ME</span>
+                <h2>About <span>Me</span></h2>
+                <p>A little introduction about who I am and what I do.</p>
+            </div>
+
+            <div class="about-content">
+                <div class="about-text reveal">
+                    <h3>Building my path in technology.</h3>
+                    <p>I'm Jairus Paglinawan, an Information Technology student from HolyCross of Davao College, with a strong interest in web development, programming, and modern technology.</p>
+                    <p>I'm continuously learning new skills, exploring different technologies, and improving my abilities to become a better developer. I'm a passionate IT student who enjoys building creative digital
+                        experiences, exploring technology, and developing meaningful
+                        solutions through code.</p>
+                    <p>My goal is to turn ideas into meaningful digital experiences while growing both personally and professionally.</p>
+                </div>
+
+                <div class="about-details">
+                    <div class="about-detail-card reveal">
+                        <span class="detail-number"></span>
+                        <h4>Web Development</h4>
+                        <p>Creating modern and responsive websites.</p>
+                    </div>
+                    <div class="about-detail-card reveal">
+                        <span class="detail-number"></span>
+                        <h4>Programming</h4>
+                        <p>Learning to solve problems through code.</p>
+                    </div>
+                    <div class="about-detail-card reveal">
+                        <span class="detail-number"></span>
+                        <h4>Continuous Learning</h4>
+                        <p>Exploring new skills and technologies.</p>
+                    </div>
+                </div>
+            </div>
+
+            <ul class="stats reveal">
+                <li><strong data-count="3">0</strong><span>Projects built</span></li>
+                <li><strong data-count="4">0</strong><span>Languages learned</span></li>
+                <li><strong data-count="1">0</strong><span>Year of coding</span></li>
+                <li><strong data-count="6">0</strong><span>Davao spots visited</span></li>
+            </ul>
+        </section>
+
+        <!-- CREDENTIALS -->
+        <section id="credentials" class="section">
+            <div class="section-heading reveal">
+                <span class="section-label">BACKGROUND</span>
+                <h2>My <span>Credentials</span></h2>
+                <p>Educational background and personal qualifications.</p>
+            </div>
+
+            <div class="cred-grid">
+                <!-- EDIT: replace with your real schools, years and certificates -->
+                <ol class="timeline reveal" aria-label="Education">
+                    <li>
+                        <time>2024 – Present</time>
+                        <h4>BS Information Technology</h4>
+                        <p>HolyCross of Davao College, Sta. Ana Davao City</p>
+                    </li>
+                    <li>
+                        <time>2022 – 2024</time>
+                        <h4>Senior High School</h4>
+                        <p>Nieves Villarica National High School · ABM / Academic</p>
+                    </li>
+                    <li>
+                        <time>2018 – 2022</time>
+                        <h4>Junior High School</h4>
+                        <p>Nieves Villarica National High School · Samal City, Davao del Norte</p>
+                    </li>
+                </ol>
+
+                <div class="skills-panel reveal">
+                    <h4>Skills</h4>
+                    <div class="chips">
+                        <span>HTML</span><span>CSS</span><span>JavaScript</span>
+                        <span>Git &amp; GitHub</span><span>Responsive Design</span>
+                        <span>Vercel</span><span>Problem Solving</span>
+                    </div>
+
+                    <h4>Certificates</h4>
+                    <ul class="cert-list">
+                        <li>Certificate name <small>Issuer · 2025</small></li>
+                        <li>Certificate name <small>Issuer · 2025</small></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section id="projects" class="section">
+            <div class="section-heading reveal">
+                <span class="section-label">SELECTED WORK</span>
+                <h2>Featured <span>Projects</span></h2>
+                <p>A collection of my academic and personal projects.</p>
+            </div>
+
+            <!-- EDIT: replace titles, descriptions and links -->
+            <div class="project-grid">
+                <article class="project-card reveal">
+                    <div class="project-thumb">JP</div>
+                    <div class="project-body">
+                        <h3>Personal Portfolio</h3>
+                        <p>This website: a responsive portfolio deployed on Vercel.</p>
+                        <div class="chips"><span>HTML</span><span>CSS</span><span>JS</span></div>
+                        <div class="project-links">
+                            <a href="#" target="_blank" rel="noopener noreferrer">Live ↗</a>
+                            <a href="https://github.com/YOUR-USERNAME" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-thumb">02</div>
+                    <div class="project-body">
+                        <h3>School Project Title</h3>
+                        <p>Short description of what it does and the problem it solves.</p>
+                        <div class="chips"><span>PHP</span><span>MySQL</span></div>
+                        <div class="project-links">
+                            <a href="#" target="_blank" rel="noopener noreferrer">Live ↗</a>
+                            <a href="#" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="project-card reveal">
+                    <div class="project-thumb">03</div>
+                    <div class="project-body">
+                        <h3>Another Project</h3>
+                        <p>Short description of what it does and what you learned.</p>
+                        <div class="chips"><span>JavaScript</span><span>API</span></div>
+                        <div class="project-links">
+                            <a href="#" target="_blank" rel="noopener noreferrer">Live ↗</a>
+                            <a href="#" target="_blank" rel="noopener noreferrer">Code ↗</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- DAVAO TOUR -->
+        <section id="davao-tour" class="section">
+            <div class="section-heading reveal">
+                <span class="section-label">MY HOMETOWN REGION</span>
+                <h2>Davao <span>Tour</span></h2>
+                <p>Photos and experiences from my Davao adventures. Tap a photo to enlarge.</p>
+            </div>
+
+            <!-- EDIT: add photos to /images/davao/ and match the file names below -->
+            <div class="tour-grid">
+                <button class="tour-item reveal" data-caption="Mt. Apo — the highest peak in the Philippines" data-src="images/davao/mt-apo.jpg">
+                    <span class="tour-fallback">Mt. Apo</span>
+                    <img src="images/davao/mt-apo.jpg" alt="Mt. Apo" loading="lazy" onerror="this.remove()">
+                    <span class="tour-caption">Mt. Apo</span>
+                </button>
+                <button class="tour-item reveal" data-caption="Samal Island — beaches and clear water" data-src="images/davao/samal.jpg">
+                    <span class="tour-fallback">Samal Island</span>
+                    <img src="images/davao/samal.jpg" alt="Samal Island" loading="lazy" onerror="this.remove()">
+                    <span class="tour-caption">Samal Island</span>
+                </button>
+                <button class="tour-item reveal" data-caption="Philippine Eagle Center" data-src="images/davao/eagle-center.jpg">
+                    <span class="tour-fallback">Eagle Center</span>
+                    <img src="images/davao/eagle-center.jpg" alt="Philippine Eagle Center" loading="lazy" onerror="this.remove()">
+                    <span class="tour-caption">Philippine Eagle Center</span>
+                </button>
+                <button class="tour-item reveal" data-caption="Eden Nature Park" data-src="images/davao/eden.jpg">
+                    <span class="tour-fallback">Eden Nature Park</span>
+                    <img src="images/davao/eden.jpg" alt="Eden Nature Park" loading="lazy" onerror="this.remove()">
+                    <span class="tour-caption">Eden Nature Park</span>
+                </button>
+                <button class="tour-item reveal" data-caption="People's Park, Davao City" data-src="images/davao/peoples-park.jpg">
+                    <span class="tour-fallback">People's Park</span>
+                    <img src="images/davao/peoples-park.jpg" alt="People's Park" loading="lazy" onerror="this.remove()">
+                    <span class="tour-caption">People's Park</span>
+                </button>
+                <button class="tour-item reveal" data-caption="Davao durian — the king of fruits" data-src="images/davao/durian.jpg">
+                    <span class="tour-fallback">Durian</span>
+                    <img src="images/davao/durian.jpg" alt="Davao durian" loading="lazy" onerror="this.remove()">
+                    <span class="tour-caption">Davao Durian</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="section">
+            <div class="section-heading reveal">
+                <span class="section-label">GET IN TOUCH</span>
+                <h2>Let's <span>Connect</span></h2>
+                <p>Interested in working together or getting in touch? Feel free to contact me.</p>
+            </div>
+
+            <div class="contact-wrap reveal">
+                <div class="contact-info">
+                    <h3>Say hello</h3>
+                    <p>I'm open to internships, collaborations and web projects.</p>
+                    <!-- EDIT: your real email and location -->
+                    <a href="mailto:youremail@example.com">youremail@example.com</a>
+                    <p class="muted">Padada, Davao del Sur, Philippines</p>
+                </div>
+
+                <form id="contactForm" class="contact-form" novalidate>
+                    <label>Name
+                        <input type="text" name="name" autocomplete="name" required>
+                    </label>
+                    <label>Email
+                        <input type="email" name="email" autocomplete="email" required>
+                    </label>
+                    <label>Message
+                        <textarea name="message" rows="5" required></textarea>
+                    </label>
+                    <button type="submit" class="primary-button">Send message ↗</button>
+                    <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="footer">
+        <p>© <span id="year">2026</span> Jairus Paglinawan. Alrights Reserved | Coded in Davao.</p>
+        <a href="#home" class="top-button">
+            <span>Back to top</span>
+            <i class="top-arrow" aria-hidden="true">↑</i>
+        </a>
+    </footer>
+
+    <!-- Lightbox for Davao photos -->
+    <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <button class="lightbox-close" id="lightboxClose" aria-label="Close photo">✕</button>
+        <figure>
+            <img id="lightboxImg" alt="">
+            <figcaption id="lightboxCaption"></figcaption>
+        </figure>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
