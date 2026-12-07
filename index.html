@@ -231,47 +231,9 @@
             </div>
 
             <!-- EDIT: add photos to /images/davao/ and match the file names below -->
-            <div class="tour-grid">
-                <button class="tour-item reveal" data-caption="Davao photo 1" data-src="images/davao/davao1.jpg">
-                    <span class="tour-fallback">Photo 1</span>
-                    <img src="images/davao/davao1.jpg" alt="Davao photo 1" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 1</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 2" data-src="images/davao/davao2.jpg">
-                    <span class="tour-fallback">Photo 2</span>
-                    <img src="images/davao/davao2.jpg" alt="Davao photo 2" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 2</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 3" data-src="images/davao/davao3.jpg">
-                    <span class="tour-fallback">Photo 3</span>
-                    <img src="images/davao/davao3.jpg" alt="Davao photo 3" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 3</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 4" data-src="images/davao/davao4.jpg">
-                    <span class="tour-fallback">Photo 4</span>
-                    <img src="images/davao/davao4.jpg" alt="Davao photo 4" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 4</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 5" data-src="images/davao/davao5.jpg">
-                    <span class="tour-fallback">Photo 5</span>
-                    <img src="images/davao/davao5.jpg" alt="Davao photo 5" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 5</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 6" data-src="images/davao/davao6.jpg">
-                    <span class="tour-fallback">Photo 6</span>
-                    <img src="images/davao/davao6.jpg" alt="Davao photo 6" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 6</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 7" data-src="images/davao/davao7.jpg">
-                    <span class="tour-fallback">Photo 7</span>
-                    <img src="images/davao/davao7.jpg" alt="Davao photo 7" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 7</span>
-                </button>
-                <button class="tour-item reveal" data-caption="Davao photo 8" data-src="images/davao/davao8.jpg">
-                    <span class="tour-fallback">Photo 8</span>
-                    <img src="images/davao/davao8.jpg" alt="Davao photo 8" loading="lazy" onerror="this.remove()">
-                    <span class="tour-caption">Davao photo 8</span>
-                </button>
+            <div class="fan-wrap reveal">
+                <div class="fan" id="fan"></div>
+                <button class="primary-button fan-cta" id="fanOpen" type="button">View all photos ↗</button>
             </div>
 
         <!-- CONTACT -->
@@ -315,6 +277,18 @@
             <i class="top-arrow" aria-hidden="true">↑</i>
         </a>
     </footer>
+    
+    <!-- Davao gallery -->
+    <div class="gallery" id="gallery" hidden role="dialog" aria-modal="true" aria-label="Davao photo gallery">
+        <div class="gallery-head">
+            <div>
+                <h3>Davao Tour</h3>
+                <p id="galleryCount"></p>
+            </div>
+            <button class="gallery-close" id="galleryClose" type="button" aria-label="Close gallery">✕</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
 
     <!-- Lightbox for Davao photos -->
     <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo viewer">

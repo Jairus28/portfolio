@@ -211,3 +211,97 @@ if (frame && window.matchMedia("(hover: hover)").matches && !reduceMotion) {
         frame.style.setProperty("--ry", "0deg");
     });
 }
+
+// DAVAO FAN GALLERY
+// EDIT: palitan ang title at desc ng bawat litrato
+const davaoPhotos = [
+    { src: "images/davao/davao1.jpg", title: "Photo 1", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao2.jpg", title: "Photo 2", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao3.jpg", title: "Photo 3", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao4.jpg", title: "Photo 4", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao5.jpg", title: "Photo 5", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao6.jpg", title: "Photo 6", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao7.jpg", title: "Photo 7", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
+    { src: "images/davao/davao8.jpg", title: "Photo 8", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." }
+];
+
+const fan = document.getElementById("fan");
+const gallery = document.getElementById("gallery");
+const galleryGrid = document.getElementById("galleryGrid");
+const galleryClose = document.getElementById("galleryClose");
+
+function openViewer(photo, trigger) {
+    lastFocused = trigger;
+    lightboxImg.src = photo.src;
+    lightboxImg.alt = photo.title;
+    lightboxCaption.textContent = `${photo.title} — ${photo.desc}`;
+    lightbox.hidden = false;
+    lightboxClose.focus();
+}
+
+function openGallery(index = 0, trigger = null) {
+    lastFocused = trigger;
+    gallery.hidden = false;
+    document.body.style.overflow = "hidden";
+    document.getElementById("galleryCount").textContent = `${davaoPhotos.length} photos`;
+    const target = galleryGrid.children[index];
+    if (target) target.scrollIntoView({ block: "center" });
+    galleryClose.focus();
+}
+
+function closeGallery() {
+    gallery.hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocused) lastFocused.focus();
+}
+
+if (fan) {
+    fan.style.setProperty("--mid", (davaoPhotos.length - 1) / 2);
+
+    davaoPhotos.forEach((photo, i) => {
+        // Fan card
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "fan-card";
+        card.style.setProperty("--i", i);
+        card.setAttribute("aria-label", `Open gallery: ${photo.title}`);
+        card.innerHTML = `
+            <span class="fan-fallback">${photo.title}</span>
+            <img src="${photo.src}" alt="${photo.title}" loading="lazy">
+            <span class="fan-label">${photo.title}</span>`;
+        card.querySelector("img").addEventListener("error", (e) => e.target.remove());
+        card.addEventListener("click", () => openGallery(i, card));
+        fan.append(card);
+
+        // Gallery card
+        const g = document.createElement("button");
+        g.type = "button";
+        g.className = "g-card";
+        g.style.setProperty("--i", i);
+        g.innerHTML = `
+            <span class="g-img"><img src="${photo.src}" alt="${photo.title}" loading="lazy"></span>
+            <span class="g-text"><h4>${photo.title}</h4><p>${photo.desc}</p></span>`;
+        g.querySelector("img").addEventListener("error", (e) => e.target.remove());
+        g.addEventListener("click", () => openViewer(photo, g));
+        galleryGrid.append(g);
+    });
+
+    // Bumubuka ang pamaypay pag nakita sa screen, at inuulit tuwing babalik
+    let readyTimer;
+    new IntersectionObserver(([entry]) => {
+        clearTimeout(readyTimer);
+        fan.classList.remove("ready");
+        fan.classList.toggle("open", entry.isIntersecting);
+        if (entry.isIntersecting) {
+            readyTimer = setTimeout(() => fan.classList.add("ready"), 1400);
+        }
+    }, { threshold: 0.5 }).observe(fan);
+
+    document.getElementById("fanOpen").addEventListener("click", (e) => openGallery(0, e.currentTarget));
+    galleryClose.addEventListener("click", closeGallery);
+
+    // Capture phase: kung bukas ang viewer, ito muna ang isasara, hindi ang gallery
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.hidden && !gallery.hidden) closeGallery();
+    }, true);
+}

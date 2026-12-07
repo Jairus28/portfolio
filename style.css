@@ -1242,3 +1242,201 @@ body::after {
 .image-frame:hover .profile-photo { transform: scale(1.06); }
 
 .image-frame:hover { box-shadow: 0 25px 70px rgba(3, 68, 35, 0.45); }
+
+/* =========================================
+   DAVAO FAN + GALLERY
+========================================= */
+
+.fan-wrap { display: grid; justify-items: center; gap: 40px; }
+
+.fan {
+    --w: clamp(120px, 20vw, 190px);
+    --h: calc(var(--w) * 1.4);
+    --step: 9deg;
+
+    position: relative;
+    width: 100%;
+    height: calc(var(--h) + 100px);
+    margin-top: 50px;
+}
+
+.fan-card {
+    --a: calc((var(--i) - var(--mid)) * var(--step) + var(--nudge, 0deg));
+
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--w) / 2);
+    width: var(--w);
+    height: var(--h);
+    padding: 6px;
+
+    border: 0;
+    border-radius: 18px;
+    cursor: pointer;
+    overflow: hidden;
+    background: var(--gradient);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+
+    transform-origin: 50% 170%;
+    transform: rotate(0deg);
+    transition:
+        transform 0.9s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 70ms),
+        box-shadow 0.4s ease;
+}
+
+/* Bumubuka ang pamaypay */
+.fan.open .fan-card { transform: rotate(var(--a)); }
+
+/* Pagkatapos ng entrance, tanggalin ang delay para mabilis ang hover */
+.fan.ready .fan-card { transition-delay: 0s; }
+
+/* Hover: tataas ang card palabas, lalayo ang mga katabi */
+.fan.open .fan-card:hover,
+.fan.open .fan-card:focus-visible {
+    z-index: 50;
+    transform: rotate(var(--a)) translateY(-34px) scale(1.08);
+    box-shadow: 0 24px 60px rgba(3, 68, 35, 0.55);
+}
+
+.fan.open .fan-card:hover ~ .fan-card { --nudge: 6deg; }
+.fan.open .fan-card:has(~ .fan-card:hover) { --nudge: -6deg; }
+
+.fan-card img {
+    position: absolute;
+    inset: 6px;
+    width: calc(100% - 12px);
+    height: calc(100% - 12px);
+    object-fit: cover;
+    border-radius: 13px;
+}
+
+.fan-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    text-align: center;
+    font-family: var(--font-heading);
+    font-size: 15px;
+    color: var(--white);
+    opacity: 0.85;
+}
+
+.fan-label {
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    padding: 30px 12px 10px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--white);
+    border-radius: 0 0 13px 13px;
+    background: linear-gradient(transparent, rgba(10, 10, 13, 0.88));
+    opacity: 0;
+    transform: translateY(8px);
+    transition: var(--transition);
+}
+
+.fan-card:hover .fan-label,
+.fan-card:focus-visible .fan-label { opacity: 1; transform: none; }
+
+.fan-cta { cursor: pointer; }
+
+/* Gallery overlay */
+.gallery {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    display: flex;
+    flex-direction: column;
+    background: rgba(10, 10, 13, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.gallery[hidden] { display: none; }
+
+.gallery-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px max(6%, 20px);
+    background: linear-gradient(rgba(10, 10, 13, 0.98), rgba(10, 10, 13, 0.7));
+    border-bottom: 1px solid var(--border);
+}
+
+.gallery-head h3 { font-family: var(--font-heading); font-size: 26px; letter-spacing: -1px; }
+.gallery-head p { color: var(--gray); font-size: 12px; }
+
+.gallery-close {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--white);
+    font-size: 18px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.gallery-close:hover { border-color: #26A269; transform: rotate(90deg); }
+
+.gallery-grid {
+    width: min(88%, 1280px);
+    margin: 0 auto;
+    padding: 40px 0 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 22px;
+}
+
+.g-card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    text-align: left;
+    color: var(--white);
+    cursor: zoom-in;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.03);
+    transition: var(--transition);
+}
+.g-card:hover { transform: translateY(-6px); border-color: #26A269; }
+
+.gallery:not([hidden]) .g-card {
+    animation: fadeUp 0.7s ease both;
+    animation-delay: calc(var(--i) * 70ms);
+}
+
+.g-img {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--gradient);
+    overflow: hidden;
+}
+.g-img img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(.2, .8, .2, 1);
+}
+.g-card:hover .g-img img { transform: scale(1.06); }
+
+.g-text { padding: 16px 18px 20px; }
+.g-text h4 { font-family: var(--font-heading); font-size: 17px; margin-bottom: 6px; }
+.g-text p { color: var(--gray); font-size: 13px; line-height: 1.7; }
+
+@media (max-width: 600px) {
+    .fan { --step: 5.5deg; }
+}
