@@ -829,45 +829,6 @@ body::after {
 .project-links a { color: #35B878; transition: var(--transition); }
 .project-links a:hover { color: #A78BFA; }
 
-/* Davao tour */
-.tour-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: 240px; gap: 16px;
-}
-.tour-item {
-    position: relative; overflow: hidden; padding: 0; cursor: zoom-in;
-    border: 1px solid var(--border); border-radius: 18px; background: var(--gradient);
-    color: var(--white);
-}
-.tour-item:nth-child(1), .tour-item:nth-child(4) { grid-row: span 2; }
-.tour-item img {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1);
-}
-.tour-item:hover img { transform: scale(1.06); }
-.tour-fallback {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    font-family: var(--font-heading); font-size: 22px; letter-spacing: -1px; opacity: .8;
-}
-.tour-caption {
-    position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 16px;
-    text-align: left; font-size: 13px; font-weight: 600;
-    background: linear-gradient(transparent, rgba(10,10,13,.85));
-}
-
-.lightbox {
-    position: fixed; inset: 0; z-index: 300; display: grid; place-items: center;
-    padding: 24px; background: rgba(10,10,13,.94);
-}
-.lightbox[hidden] { display: none; }
-.lightbox figure { max-width: 960px; text-align: center; }
-.lightbox img { max-width: 100%; max-height: 78vh; border-radius: 14px; }
-.lightbox figcaption { margin-top: 14px; color: var(--gray); font-size: 13px; }
-.lightbox-close {
-    position: absolute; top: 20px; right: 20px; width: 44px; height: 44px;
-    border-radius: 50%; border: 1px solid var(--border);
-    background: transparent; color: var(--white); font-size: 18px; cursor: pointer;
-}
 
 /* Contact */
 .contact-wrap {
