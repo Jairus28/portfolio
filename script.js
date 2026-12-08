@@ -62,66 +62,185 @@ const countObserver = new IntersectionObserver((entries, obs) => {
 }, { threshold: 0.6 });
 document.querySelectorAll("[data-count]").forEach((el) => countObserver.observe(el));
 
-// DAVAO LIGHTBOX
+// DAVAO LIGHTBOX: the photo flies out of its thumbnail, and flies back when closed
 const lightbox = document.getElementById("lightbox");
 const lightboxImg = document.getElementById("lightboxImg");
 const lightboxCaption = document.getElementById("lightboxCaption");
 const lightboxClose = document.getElementById("lightboxClose");
-let lastFocused = null;
+let lastFocused = null;      // used by the fan gallery
+let viewerTrigger = null;    // card that opened the viewer
+let lightboxOrigin = null;   // thumbnail image the photo flies from
+let lightboxBusy = false;
 
-function openLightbox(item) {
-    const img = item.querySelector("img");
-    if (!img) return; // photo not added yet
-    lastFocused = item;
-    lightboxImg.src = item.dataset.src || img.src;
-    lightboxImg.alt = img.alt;
-    lightboxCaption.textContent = item.dataset.caption || "";
+const LB_EASE = "cubic-bezier(.2, .8, .2, 1)";
+const LB_BG = "rgba(10, 10, 13, 0.6)";   // keep equal to .lightbox background in CSS
+const LB_BLUR = "blur(18px)";
+
+// transform that makes the full-size photo sit exactly on a thumbnail
+function lightboxFlip(rect) {
+    const to = lightboxImg.getBoundingClientRect();
+    const dx = rect.left + rect.width / 2 - (to.left + to.width / 2);
+    const dy = rect.top + rect.height / 2 - (to.top + to.height / 2);
+    return `translate(${dx}px, ${dy}px) scale(${rect.width / to.width})`;
+}
+
+function thumbRect() {
+    if (!lightboxOrigin || !lightboxOrigin.isConnected) return null;
+    const r = lightboxOrigin.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight ? r : null;
+}
+
+async function openViewer(photo, trigger) {
+    if (lightboxBusy) return;
+    lightboxBusy = true;
+
+    viewerTrigger = trigger;
+    lightboxOrigin = trigger ? trigger.querySelector("img") : null;
+
+    lightboxImg.src = photo.src;
+    lightboxImg.alt = photo.title;
+    lightboxCaption.textContent = "";
+    const title = document.createElement("strong");
+    title.textContent = photo.title;
+    const desc = document.createElement("span");
+    desc.textContent = photo.desc;
+    lightboxCaption.append(title, desc);
+
     lightbox.hidden = false;
     document.body.style.overflow = "hidden";
+    try { await lightboxImg.decode(); } catch (e) {}
+
+    if (!reduceMotion) {
+        const rect = thumbRect();
+        lightbox.animate(
+            [{ backgroundColor: "rgba(10,10,13,0)", backdropFilter: "blur(0px)" },
+             { backgroundColor: LB_BG, backdropFilter: LB_BLUR }],
+            { duration: 450, easing: "ease-out" }
+        );
+        lightboxImg.animate(
+            rect
+                ? [{ transform: lightboxFlip(rect) }, { transform: "none" }]
+                : [{ opacity: 0, transform: "scale(.88)" }, { opacity: 1, transform: "none" }],
+            { duration: 700, easing: LB_EASE }
+        );
+        lightboxCaption.animate(
+            [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+            { duration: 500, delay: 350, easing: LB_EASE, fill: "backwards" }
+        );
+        lightboxClose.animate(
+            [{ opacity: 0, transform: "rotate(-90deg) scale(.5)" }, { opacity: 1, transform: "none" }],
+            { duration: 500, delay: 300, easing: LB_EASE, fill: "backwards" }
+        );
+    }
+
+    if (lightboxOrigin) lightboxOrigin.style.visibility = "hidden";
     lightboxClose.focus();
+    lightboxBusy = false;
 }
 
-function closeLightbox() {
+async function closeLightbox() {
+    if (lightbox.hidden || lightboxBusy) return;
+    lightboxBusy = true;
+
+    if (!reduceMotion) {
+        const rect = thumbRect();
+        document.querySelectorAll(".lb-nav, .lb-count").forEach((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }));
+        const out = { duration: 450, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "forwards" };
+        const runs = [
+            lightboxCaption.animate(
+                [{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }],
+                { duration: 200, fill: "forwards" }
+            ),
+            lightboxClose.animate(
+                [{ opacity: 1 }, { opacity: 0, transform: "rotate(90deg) scale(.5)" }],
+                { duration: 250, fill: "forwards" }
+            ),
+            lightboxImg.animate(
+                rect
+                    ? [{ transform: "none" }, { transform: lightboxFlip(rect) }]
+                    : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.9)" }],
+                out
+            ),
+            lightbox.animate(
+                [{ backgroundColor: LB_BG, backdropFilter: LB_BLUR },
+                 { backgroundColor: "rgba(10,10,13,0)", backdropFilter: "blur(0px)" }],
+                { ...out, delay: 120, duration: 400 }
+            )
+        ];
+        await Promise.all(runs.map((a) => a.finished.catch(() => {})));
+        lightbox.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    }
+
     lightbox.hidden = true;
-    document.body.style.overflow = "";
-    if (lastFocused) lastFocused.focus();
+    if (lightboxOrigin) lightboxOrigin.style.visibility = "";
+    if (gallery.hidden) document.body.style.overflow = "";
+    if (viewerTrigger) viewerTrigger.focus({ preventScroll: true });
+    lightboxBusy = false;
 }
 
-document.querySelectorAll(".tour-item").forEach((item) => item.addEventListener("click", () => openLightbox(item)));
 lightboxClose.addEventListener("click", closeLightbox);
 lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
 
-// CONTACT FORM (opens the visitor's email app; no backend needed)
-const CONTACT_EMAIL = "youremail@example.com"; // EDIT THIS
+// CONTACT FORM (sends straight to your email through Web3Forms)
+const WEB3FORMS_KEY = "e074d85a-7754-42f9-aa3f-95cf952acb47"; // EDIT THIS
 const form = document.getElementById("contactForm");
 const status = document.getElementById("formStatus");
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const data = new FormData(form);
-    const name = data.get("name").trim();
-    const email = data.get("email").trim();
-    const message = data.get("message").trim();
 
     let valid = true;
-    form.querySelectorAll("input, textarea").forEach((field) => {
+    form.querySelectorAll("input:not([type=checkbox]), textarea").forEach((field) => {
         const ok = field.value.trim() && field.checkValidity();
         field.classList.toggle("invalid", !ok);
         if (!ok) valid = false;
     });
 
-    status.classList.toggle("error", !valid);
     if (!valid) {
+        status.className = "form-status error";
         status.textContent = "Please fill in every field with a valid email.";
         return;
     }
 
-    const subject = encodeURIComponent(`Portfolio message from ${name}`);
-    const body = encodeURIComponent(`${message}\n\nFrom: ${name} (${email})`);
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    status.textContent = "Opening your email app. Press send there to finish.";
-    form.reset();
+    const btn = form.querySelector("button[type=submit]");
+    const data = new FormData(form);
+    const payload = {
+        access_key: WEB3FORMS_KEY,
+        subject: `Portfolio message from ${data.get("name")}`,
+        from_name: "Portfolio Contact Form",
+        name: data.get("name").trim(),
+        email: data.get("email").trim(),
+        message: data.get("message").trim(),
+        botcheck: data.get("botcheck") ? true : false
+    };
+
+    btn.disabled = true;
+    btn.textContent = "Sending...";
+    status.className = "form-status";
+    status.textContent = "";
+
+    try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+            status.textContent = "Message sent! Thank you, I'll get back to you soon.";
+            form.reset();
+        } else {
+            throw new Error(json.message || "Request failed");
+        }
+    } catch (err) {
+        status.className = "form-status error";
+        status.textContent = "Sorry, the message could not be sent. Please try again later.";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send message ↗";
+    }
 });
 
 // FOOTER YEAR
@@ -213,16 +332,15 @@ if (frame && window.matchMedia("(hover: hover)").matches && !reduceMotion) {
 }
 
 // DAVAO FAN GALLERY
-// EDIT: palitan ang title at desc ng bawat litrato
 const davaoPhotos = [
-    { src: "images/davao/davao1.jpg", title: "Photo 1", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao2.jpg", title: "Photo 2", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao3.jpg", title: "Photo 3", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao4.jpg", title: "Photo 4", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao5.jpg", title: "Photo 5", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao6.jpg", title: "Photo 6", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao7.jpg", title: "Photo 7", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." },
-    { src: "images/davao/davao8.jpg", title: "Photo 8", desc: "Sumulat ng maikling kuwento tungkol sa lugar na ito." }
+    { src: "images/davao/davao1.jpg", title: "HCDC Student Lounge", desc: "Tour Pre-departure and attendance" },
+    { src: "images/davao/davao2.jpg", title: "CDRRMO", desc: "Central 911 Compound, Daang Patnubay, Sandawa, Matina, Davao City." },
+    { src: "images/davao/davao3.jpg", title: "Jairosoft Inc.", desc: "Buhangin, Davao City, Davao del Sur" },
+    { src: "images/davao/davao4.jpg", title: "Jairosoft Inc.", desc: "Workplace/Computer Lab" },
+    { src: "images/davao/davao5.jpg", title: "VITRO Davao", desc: "C. Bangoy St., Davao City" },
+    { src: "images/davao/davao6.jpg", title: "PLDT Ponciano Exchange Bldg.", desc: "C. Bangoy St., Davao City" },
+    { src: "images/davao/davao7.jpg", title: "PLDT InnoLab", desc: "C. Bangoy St., Davao City" },
+    { src: "images/davao/davao8.jpg", title: "VITRO Davao Meeting Room", desc: "C. Bangoy St., Davao City" }
 ];
 
 const fan = document.getElementById("fan");
@@ -230,13 +348,15 @@ const gallery = document.getElementById("gallery");
 const galleryGrid = document.getElementById("galleryGrid");
 const galleryClose = document.getElementById("galleryClose");
 
-function openViewer(photo, trigger) {
-    lastFocused = trigger;
-    lightboxImg.src = photo.src;
-    lightboxImg.alt = photo.title;
-    lightboxCaption.textContent = `${photo.title} — ${photo.desc}`;
-    lightbox.hidden = false;
-    lightboxClose.focus();
+function closeGallery() {
+    if (gallery.hidden || gallery.classList.contains("leaving")) return;
+    gallery.classList.add("leaving");
+    setTimeout(() => {
+        gallery.hidden = true;
+        gallery.classList.remove("leaving");
+        document.body.style.overflow = "";
+        if (lastFocused) lastFocused.focus({ preventScroll: true });
+    }, reduceMotion ? 0 : 350);
 }
 
 function openGallery(index = 0, trigger = null) {
@@ -305,3 +425,184 @@ if (fan) {
         if (e.key === "Escape" && lightbox.hidden && !gallery.hidden) closeGallery();
     }, true);
 }
+
+// SOFT FLOATING PARTICLES (canvas)
+const pCanvas = document.getElementById("particles");
+
+if (pCanvas) {
+    const ctx = pCanvas.getContext("2d");
+    const colors = ["167,139,250", "53,184,120", "163,201,58", "245,242,250"];
+
+    // Isang malambot na butil bawat kulay, ginagamit ulit para magaan
+    const sprites = colors.map((c) => {
+        const s = document.createElement("canvas");
+        s.width = s.height = 64;
+        const g = s.getContext("2d");
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, `rgba(${c},1)`);
+        grad.addColorStop(0.35, `rgba(${c},0.45)`);
+        grad.addColorStop(1, `rgba(${c},0)`);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        return s;
+    });
+
+    let w = 0, h = 0, parts = [], mx = 0, my = 0, tx = 0, ty = 0;
+
+    function makeParticles() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        pCanvas.width = w * dpr;
+        pCanvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.max(55, Math.min(140, Math.round((w * h) / 11000)));
+        parts = Array.from({ length: count }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            size: 14 + Math.random() * 30,          // laki ng butil kasama ang glow
+            depth: 0.3 + Math.random() * 0.7,       // mas malapit = mas mabilis at mas maliwanag
+            vy: -(0.06 + Math.random() * 0.22),
+            vx: (Math.random() - 0.5) * 0.12,
+            alpha: 0.35 + Math.random() * 0.5,
+            phase: Math.random() * Math.PI * 2,
+            twinkle: 0.4 + Math.random() * 1.2,
+            sprite: sprites[Math.floor(Math.random() * sprites.length)]
+        }));
+    }
+
+    function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+        mx += (tx - mx) * 0.04;
+        my += (ty - my) * 0.04;
+
+        for (const p of parts) {
+            if (!reduceMotion) {
+                p.y += p.vy * p.depth * 2;
+                p.x += p.vx;
+                if (p.y < -p.size) { p.y = h + p.size; p.x = Math.random() * w; }
+                if (p.x < -p.size) p.x = w + p.size;
+                if (p.x > w + p.size) p.x = -p.size;
+            }
+            const pulse = reduceMotion ? 1 : 0.55 + 0.45 * Math.sin(t * 0.001 * p.twinkle + p.phase);
+            ctx.globalAlpha = p.alpha * p.depth * pulse;
+            const dx = p.x + mx * 40 * p.depth;
+            const dy = p.y + my * 40 * p.depth;
+            ctx.drawImage(p.sprite, dx - p.size / 2, dy - p.size / 2, p.size, p.size);
+        }
+        ctx.globalAlpha = 1;
+        if (!reduceMotion) requestAnimationFrame(draw);
+    }
+
+    window.addEventListener("mousemove", (e) => {
+        tx = e.clientX / w - 0.5;
+        ty = e.clientY / h - 0.5;
+    }, { passive: true });
+
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { makeParticles(); if (reduceMotion) draw(0); }, 150);
+    });
+
+    makeParticles();
+    requestAnimationFrame(draw);
+}
+
+// LIGHTBOX NAVIGATION (prev / next)
+const lbPrev = document.getElementById("lbPrev");
+const lbNext = document.getElementById("lbNext");
+const lbCount = document.getElementById("lbCount");
+let viewerIndex = 0;
+
+function setCaption(photo) {
+    lightboxCaption.textContent = "";
+    const title = document.createElement("strong");
+    title.textContent = photo.title;
+    const desc = document.createElement("span");
+    desc.textContent = photo.desc;
+    lightboxCaption.append(title, desc);
+}
+
+function updateNav() {
+    lbPrev.hidden = lbNext.hidden = davaoPhotos.length < 2;
+    lbCount.textContent = `${viewerIndex + 1} / ${davaoPhotos.length}`;
+}
+
+// remember which photo is open
+const baseOpenViewer = openViewer;
+openViewer = async function (photo, trigger) {
+    viewerIndex = Math.max(0, davaoPhotos.indexOf(photo));
+    updateNav();
+    await baseOpenViewer(photo, trigger);
+};
+
+async function showPhoto(i, dir) {
+    const n = davaoPhotos.length;
+    if (n < 2 || lightbox.hidden || lightboxBusy) return;
+    lightboxBusy = true;
+    i = (i + n) % n;
+    const photo = davaoPhotos[i];
+
+    // current photo slides out
+    let out = [];
+    if (!reduceMotion) {
+        const o = { duration: 220, easing: "ease-in", fill: "forwards" };
+        out = [
+            lightboxImg.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-dir * 70}px) scale(.96)` }], o),
+            lightboxCaption.animate([{ opacity: 1 }, { opacity: 0 }], o)
+        ];
+        await Promise.all(out.map((a) => a.finished.catch(() => {})));
+    }
+
+    // point the "fly back" target at the new photo's thumbnail
+    const card = galleryGrid.children[i];
+    if (lightboxOrigin) lightboxOrigin.style.visibility = "";
+    card.scrollIntoView({ block: "center" });
+    lightboxOrigin = card.querySelector("img");
+    viewerTrigger = card;
+    if (lightboxOrigin) lightboxOrigin.style.visibility = "hidden";
+
+    viewerIndex = i;
+    lightboxImg.src = photo.src;
+    lightboxImg.alt = photo.title;
+    setCaption(photo);
+    updateNav();
+    try { await lightboxImg.decode(); } catch (e) {}
+
+    // new photo slides in
+    out.forEach((a) => a.cancel());
+    if (!reduceMotion) {
+        lightboxImg.animate(
+            [{ opacity: 0, transform: `translateX(${dir * 70}px) scale(.96)` }, { opacity: 1, transform: "none" }],
+            { duration: 450, easing: LB_EASE }
+        );
+        lightboxCaption.animate(
+            [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }],
+            { duration: 400, delay: 120, easing: LB_EASE, fill: "backwards" }
+        );
+    }
+
+    [i - 1, i + 1].forEach((k) => { new Image().src = davaoPhotos[(k + n) % n].src; });
+    lightboxBusy = false;
+}
+
+lbPrev.addEventListener("click", () => showPhoto(viewerIndex - 1, -1));
+lbNext.addEventListener("click", () => showPhoto(viewerIndex + 1, 1));
+
+document.addEventListener("keydown", (e) => {
+    if (lightbox.hidden) return;
+    if (e.key === "ArrowLeft") showPhoto(viewerIndex - 1, -1);
+    if (e.key === "ArrowRight") showPhoto(viewerIndex + 1, 1);
+});
+
+// swipe on phones
+let swipeX = null;
+lightbox.addEventListener("touchstart", (e) => { swipeX = e.touches[0].clientX; }, { passive: true });
+lightbox.addEventListener("touchend", (e) => {
+    if (swipeX === null) return;
+    const dx = e.changedTouches[0].clientX - swipeX;
+    swipeX = null;
+    if (Math.abs(dx) > 50) showPhoto(viewerIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+}, { passive: true });
