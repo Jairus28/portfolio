@@ -1951,7 +1951,7 @@ body::after {
     -webkit-mask-composite: xor;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask-composite: exclude;
-    animation: ringSpin 7s linear infinite;
+    animation: ringSpin 2s linear infinite;
     pointer-events: none;
 }
 
@@ -2061,4 +2061,25 @@ body::after {
     .skills-panel { padding: 20px; }
     .skills-panel .chips { gap: 8px; }
     .skills-panel .chips span { padding: 8px 14px; font-size: 14px; }
+}
+
+/* CERT RING COLORS: palitan ang tatlong ito */
+.cert-wrap {
+    --ring-dark:   #010003;   /* madilim na bahagi */
+    --ring-mid:    #494949;   /* gitnang kulay */
+    --ring-bright: #ffffff;   /* pinakamaliwanag na sinag */
+}
+
+.cert-panel::before,
+.cert-halo::before {
+    background: conic-gradient(
+        from var(--ang),
+        var(--ring-dark) 0deg,
+        var(--ring-dark) 70deg,
+        var(--ring-mid) 120deg,
+        var(--ring-bright) 165deg,
+        var(--ring-mid) 210deg,
+        var(--ring-dark) 260deg,
+        var(--ring-dark) 360deg
+    );
 }
