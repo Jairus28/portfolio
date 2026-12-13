@@ -1738,3 +1738,327 @@ body::after {
     z-index: -1;
     pointer-events: none;
 }
+
+.project-thumb { position: relative; overflow: hidden; }
+
+.project-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* PROJECT SCREENSHOT: click to enlarge */
+.project-thumb { position: relative; overflow: hidden; }
+
+.project-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    cursor: zoom-in;
+    transition: transform 0.6s cubic-bezier(.2, .8, .2, 1);
+}
+
+.project-card:hover .project-thumb img { transform: scale(1.05); }
+
+.project-thumb::after {
+    content: "Click to enlarge ⤢";
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(10, 10, 13, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: var(--transition);
+    pointer-events: none;
+}
+.project-card:hover .project-thumb::after { opacity: 1; transform: none; }
+
+/* viewer */
+.plb {
+    position: fixed;
+    inset: 0;
+    z-index: 450;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(10, 10, 13, 0.6);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+.plb[hidden] { display: none; }
+
+.plb figure { max-width: min(1100px, 94vw); text-align: center; }
+
+.plb img {
+    display: block;
+    max-width: 100%;
+    max-height: 72vh;
+    margin: 0 auto;
+    border-radius: 16px;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.plb figcaption { max-width: 620px; margin: 18px auto 0; }
+.plb figcaption strong { display: block; margin-bottom: 6px; font-family: var(--font-heading); font-size: 22px; }
+.plb figcaption span { display: block; color: var(--gray); font-size: 13px; line-height: 1.7; }
+
+.plb-links { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.plb-links a {
+    padding: 8px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: var(--transition);
+}
+.plb-links a:hover { border-color: #26A269; transform: translateY(-2px); }
+
+.plb-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 44px;
+    height: 44px;
+    color: var(--white);
+    font-size: 18px;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    transition: var(--transition);
+}
+.plb-close:hover { border-color: #26A269; transform: rotate(90deg); }
+
+.lite .plb { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(10, 10, 13, 0.94); }
+
+/* READABLE "Click to enlarge" label */
+.project-thumb::after {
+    content: "⤢  Click to enlarge";
+
+    right: 12px;
+    bottom: 12px;
+    padding: 9px 16px;
+
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.3px;     /* tinatanggal ang -4px na minana */
+    white-space: nowrap;
+    -webkit-font-smoothing: antialiased;
+
+    color: #fff;
+    background: rgba(10, 10, 13, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Sa phone walang hover, kaya laging nakikita */
+@media (hover: none) {
+    .project-thumb::after { opacity: 1; transform: none; }
+}
+
+/* Certificates sa loob ng skills panel */
+.skills-panel .cert-stack { gap: 12px; max-width: none; }
+
+.skills-panel .cert-card {
+    grid-template-columns: 130px 1fr;
+    gap: 14px;
+    padding: 10px;
+    border-radius: 14px;
+}
+
+.skills-panel .cert-info h3 { font-size: 15px; margin-bottom: 4px; }
+.skills-panel .cert-info p { font-size: 12px; }
+
+/* maikling label dahil maliit ang larawan */
+.skills-panel .cert-thumb::after {
+    content: "⤢";
+    right: 6px;
+    bottom: 6px;
+    padding: 6px 9px;
+    font-size: 13px;
+}
+
+/* Certificates: pababa, kapareho ng project cards */
+.cert-cards { display: grid; gap: 16px; }
+
+.skills-panel .project-thumb { height: 210px; }
+
+.skills-panel .project-body { padding: 16px 18px 18px; gap: 4px; }
+.skills-panel .project-body h3 { font-size: 17px; }
+
+/* para makita ang buong certificate sa thumbnail, palitan ng: contain */
+.skills-panel .project-thumb img { object-fit: contain; }
+
+/* =========================================
+   CERTIFICATES: landscape + neon ring (itim at puti)
+========================================= */
+
+@property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ringSpin { to { --ang: 360deg; } }
+
+.cert-wrap { position: relative; }
+.cred-below { margin-top: 64px; }
+
+/* panel: kapareho ng skills panel (transparent, hindi itim) */
+.cert-panel {
+    position: relative;
+    z-index: 1;
+    border-radius: 18px;
+    background: rgb(255, 255, 255);
+}
+
+.cert-inner {
+    position: relative;
+    z-index: 1;
+    padding: 28px;
+    border-radius: inherit;
+    background: transparent;
+}
+
+/* umiikot na singsing ng ilaw (gilid lang) */
+.cert-panel::before,
+.cert-halo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: inherit;
+    background: conic-gradient(
+        from var(--ang),
+        #1a1a1f 0deg,
+        #1a1a1f 70deg,
+        #8a8a92 120deg,
+        #ffffff 165deg,
+        #8a8a92 210deg,
+        #1a1a1f 260deg,
+        #1a1a1f 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: ringSpin 7s linear infinite;
+    pointer-events: none;
+}
+
+/* malambot na neon glow sa labas */
+.cert-halo {
+    position: absolute;
+    inset: -4px;
+    z-index: 0;
+    border-radius: 22px;
+    filter: blur(14px);
+    opacity: 0.6;
+    pointer-events: none;
+}
+.cert-halo::before { padding: 5px; }
+
+.cert-title {
+    margin-bottom: 20px;
+    font-family: var(--font-heading);
+    font-size: 26px;
+    letter-spacing: -1px;
+}
+
+/* landscape cards */
+.cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    gap: 18px;
+}
+
+.cert-land .project-thumb { height: auto; aspect-ratio: 16 / 10; }
+.cert-land .project-thumb img { object-position: top; }
+.cert-land .project-body { padding: 14px 16px 16px; gap: 2px; }
+.cert-land .project-body h3 { font-size: 16px; }
+.cert-land .project-body p { flex: 0; font-size: 12px; }
+
+@media (max-width: 600px) { .cert-inner { padding: 18px; } }
+
+/* mahinang PC: walang glow */
+.lite .cert-halo { display: none; }
+
+/* GLASS: pareho ang Skills at Certificates (malabo at see-through) */
+.skills-panel,
+.cert-panel {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+.cert-panel { padding: 0; border-radius: 18px; }
+.cert-inner { background: transparent; }
+
+/* ang mga card sa loob ay glass din, hindi solid */
+.cert-land {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* mahinang PC: walang blur */
+.lite .skills-panel,
+.lite .cert-panel {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(24, 24, 30, 0.9);
+} 
+
+/* SKILLS: mas malaki, mas readable, kasya sa box */
+.skills-panel {
+    padding: 28px;
+    align-self: start;
+}
+
+.skills-panel h4 {
+    margin-bottom: 18px;
+    font-size: 20px;
+}
+
+.skills-panel .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 0;
+}
+
+.skills-panel .chips span {
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--white);
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    transition: var(--transition);
+}
+
+.skills-panel .chips span:hover {
+    border-color: #26A269;
+    background: rgba(53, 184, 120, 0.12);
+    transform: translateY(-2px);
+}
+
+/* sa maliit na screen, medyo mas maliit para kasya pa rin */
+@media (max-width: 600px) {
+    .skills-panel { padding: 20px; }
+    .skills-panel .chips { gap: 8px; }
+    .skills-panel .chips span { padding: 8px 14px; font-size: 14px; }
+}

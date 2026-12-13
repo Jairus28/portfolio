@@ -755,3 +755,207 @@ window.addEventListener("resize", () => {
     if (reduceMotion) draw(true);                         // isang still frame lang
     else requestAnimationFrame(frame);
 })();
+
+// PROJECT SCREENSHOT VIEWER (click a screenshot to enlarge)
+(function () {
+    const box = document.getElementById("plb");
+    const big = document.getElementById("plbImg");
+    const cap = document.getElementById("plbCap");
+    const closeBtn = document.getElementById("plbClose");
+    const prevBtn = document.getElementById("plbPrev");
+    const nextBtn = document.getElementById("plbNext");
+    if (!box) return;
+
+    const EASE = "cubic-bezier(.2, .8, .2, 1)";
+    const BG = "rgba(10, 10, 13, 0.6)";
+    const BLUR = "blur(18px)";
+    let thumbs = [], idx = 0, origin = null, busy = false;
+
+    const getThumbs = () => [...document.querySelectorAll(".project-thumb img")].filter((i) => i.isConnected);
+
+    function fill(i) {
+        const t = thumbs[i];
+        const card = t.closest(".project-card");
+
+        big.src = t.currentSrc || t.src;
+        big.alt = t.alt;
+
+        cap.textContent = "";
+        const title = document.createElement("strong");
+        title.textContent = (card && card.querySelector("h3") ? card.querySelector("h3").textContent : t.alt);
+        const desc = document.createElement("span");
+        desc.textContent = card && card.querySelector(".project-body p") ? card.querySelector(".project-body p").textContent : "";
+        cap.append(title, desc);
+
+        const links = document.createElement("div");
+        links.className = "plb-links";
+        if (card) {
+            card.querySelectorAll(".project-links a").forEach((a) => {
+                const href = a.getAttribute("href");
+                if (!href || href === "#") return;
+                const l = document.createElement("a");
+                l.href = href;
+                l.target = "_blank";
+                l.rel = "noopener noreferrer";
+                l.textContent = a.textContent;
+                links.append(l);
+            });
+        }
+        if (links.children.length) cap.append(links);
+
+        prevBtn.hidden = nextBtn.hidden = thumbs.length < 2;
+    }
+
+    // transform that makes the big photo sit exactly on the thumbnail
+    function flip(rect) {
+        const to = big.getBoundingClientRect();
+        const dx = rect.left + rect.width / 2 - (to.left + to.width / 2);
+        const dy = rect.top + rect.height / 2 - (to.top + to.height / 2);
+        return `translate(${dx}px, ${dy}px) scale(${rect.width / to.width})`;
+    }
+
+    async function open(i) {
+        if (busy) return;
+        busy = true;
+        thumbs = getThumbs();
+        idx = i;
+        origin = thumbs[i];
+        fill(i);
+
+        box.hidden = false;
+        document.body.style.overflow = "hidden";
+        try { await big.decode(); } catch (e) {}
+
+        if (!reduceMotion) {
+            const r = origin.getBoundingClientRect();
+            box.animate(
+                [{ backgroundColor: "rgba(10,10,13,0)", backdropFilter: "blur(0px)" },
+                 { backgroundColor: BG, backdropFilter: BLUR }],
+                { duration: 450, easing: "ease-out" }
+            );
+            big.animate([{ transform: flip(r) }, { transform: "none" }], { duration: 700, easing: EASE });
+            cap.animate(
+                [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }],
+                { duration: 500, delay: 350, easing: EASE, fill: "backwards" }
+            );
+            closeBtn.animate(
+                [{ opacity: 0, transform: "rotate(-90deg) scale(.5)" }, { opacity: 1, transform: "none" }],
+                { duration: 500, delay: 300, easing: EASE, fill: "backwards" }
+            );
+        }
+
+        origin.style.visibility = "hidden";
+        closeBtn.focus();
+        busy = false;
+    }
+
+    async function close() {
+        if (box.hidden || busy) return;
+        busy = true;
+
+        if (!reduceMotion) {
+            const r = origin && origin.isConnected ? origin.getBoundingClientRect() : null;
+            const visible = r && r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+            const out = { duration: 450, easing: "cubic-bezier(.6, 0, .2, 1)", fill: "forwards" };
+            const runs = [
+                cap.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(10px)" }], { duration: 200, fill: "forwards" }),
+                closeBtn.animate([{ opacity: 1 }, { opacity: 0, transform: "rotate(90deg) scale(.5)" }], { duration: 250, fill: "forwards" }),
+                big.animate(
+                    visible
+                        ? [{ transform: "none" }, { transform: flip(r) }]
+                        : [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.9)" }],
+                    out
+                ),
+                box.animate(
+                    [{ backgroundColor: BG, backdropFilter: BLUR },
+                     { backgroundColor: "rgba(10,10,13,0)", backdropFilter: "blur(0px)" }],
+                    { ...out, delay: 120, duration: 400 }
+                )
+            ];
+            await Promise.all(runs.map((a) => a.finished.catch(() => {})));
+            box.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+        }
+
+        box.hidden = true;
+        document.body.style.overflow = "";
+        if (origin) {
+            origin.style.visibility = "";
+            origin.focus({ preventScroll: true });
+        }
+        busy = false;
+    }
+
+    async function go(dir) {
+        if (busy || box.hidden || thumbs.length < 2) return;
+        busy = true;
+        const n = thumbs.length;
+        let out = [];
+
+        if (!reduceMotion) {
+            const o = { duration: 220, easing: "ease-in", fill: "forwards" };
+            out = [
+                big.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-dir * 70}px) scale(.96)` }], o),
+                cap.animate([{ opacity: 1 }, { opacity: 0 }], o)
+            ];
+            await Promise.all(out.map((a) => a.finished.catch(() => {})));
+        }
+
+        origin.style.visibility = "";
+        idx = (idx + dir + n) % n;
+        origin = thumbs[idx];
+        origin.scrollIntoView({ block: "center", behavior: "instant" });
+        origin.style.visibility = "hidden";
+
+        fill(idx);
+        try { await big.decode(); } catch (e) {}
+        out.forEach((a) => a.cancel());
+
+        if (!reduceMotion) {
+            big.animate(
+                [{ opacity: 0, transform: `translateX(${dir * 70}px) scale(.96)` }, { opacity: 1, transform: "none" }],
+                { duration: 450, easing: EASE }
+            );
+            cap.animate(
+                [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }],
+                { duration: 400, delay: 120, easing: EASE, fill: "backwards" }
+            );
+        }
+        busy = false;
+    }
+
+    // make every project screenshot clickable (also with keyboard)
+    document.querySelectorAll(".project-thumb img").forEach((im) => {
+        im.tabIndex = 0;
+        im.setAttribute("role", "button");
+        im.setAttribute("aria-label", `Enlarge screenshot: ${im.alt}`);
+        const start = () => open(getThumbs().indexOf(im));
+        im.addEventListener("click", start);
+        im.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(); }
+        });
+    });
+
+    closeBtn.addEventListener("click", close);
+    prevBtn.addEventListener("click", () => go(-1));
+    nextBtn.addEventListener("click", () => go(1));
+    box.addEventListener("click", (e) => {
+        if (!e.target.closest("img, figcaption, .lb-nav, .plb-close")) close();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (box.hidden) return;
+        if (e.key === "Escape") close();
+        if (e.key === "ArrowLeft") go(-1);
+        if (e.key === "ArrowRight") go(1);
+    });
+
+    // swipe on phones
+    let sx = null;
+    box.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        sx = null;
+        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+    }, { passive: true });
+})();

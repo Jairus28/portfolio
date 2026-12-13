@@ -134,17 +134,72 @@
                 <li><strong data-count="4">0</strong><span>Davao spots visited</span></li>
             </ul>
         </section>
-
+        
         <!-- CREDENTIALS -->
         <section id="credentials" class="section">
             <div class="section-heading reveal">
                 <span class="section-label">BACKGROUND</span>
                 <h2>My <span>Credentials</span></h2>
-                <p>Educational background and personal qualifications.</p>
+                <p>Certificates, Skills and Educational Background.</p>
             </div>
+        
+            <!-- CERTIFICATES: iisang panel, may umiikot na neon light sa gilid -->
+            <div class="cert-wrap reveal">
+                <span class="cert-halo" aria-hidden="true"></span>
+                <div class="cert-panel">
+                    <div class="cert-inner">
+                        <h3 class="cert-title">Certificates</h3>
+        
+                        <!-- EDIT: palitan ang larawan, pangalan at issuer. Kopyahin ang buong <article> para sa dagdag -->
+                        <div class="cert-grid">
+                            <article class="project-card cert-land">
+                                <div class="project-thumb">
+                                    <img src="images/certificates/certificate1.png" alt="Certificate: Introduction to HTML" loading="lazy" onerror="this.remove()">
+                                    <span class="project-fallback">🎓</span>
+                                </div>
+                                <div class="project-body">
+                                    <h3>Knowing Software Development</h3>
+                                    <p>Simplilearn · Dec. 13, 2026</p>
+                                    <div class="project-links">
+                                        <a href="https://simpli-web.app.link/e/yimjfbdVP8b" target="_blank" rel="noopener noreferrer">Verify ↗</a>
+                                    </div>
+                                </div>
+                            </article>
+        
+                            <article class="project-card cert-land">
+                                <div class="project-thumb">
+                                    <img src="images/certificates/certificate2.png" alt="Certificate: Introduction to HTML" loading="lazy" onerror="this.remove()">
+                                    <span class="project-fallback">🎓</span>
+                                </div>
+                                <div class="project-body">
+                                    <h3>C Programming Basics</h3>
+                                    <p>Simplilearn · Dec. 13, 2026</p>
+                                    <div class="project-links">
+                                        <a href="https://simpli-web.app.link/e/kcv6oufVP8b" target="_blank" rel="noopener noreferrer">Verify ↗</a>
+                                    </div>
+                                </div>
+                            </article>
 
-            <div class="cred-grid">
-                <!-- EDIT: replace with your real schools, years and certificates -->
+                            <article class="project-card cert-land">
+                                <div class="project-thumb">
+                                    <img src="images/certificates/certificate3.png" alt="Certificate: Introduction to HTML" loading="lazy" onerror="this.remove()">
+                                    <span class="project-fallback">🎓</span>
+                                </div>
+                                <div class="project-body">
+                                    <h3>Introduction to HTML</h3>
+                                    <p>Simplilearn · Dec. 13, 2026</p>
+                                    <div class="project-links">
+                                        <a href="https://simpli-web.app.link/e/YNiSojhVP8b" target="_blank" rel="noopener noreferrer">Verify ↗</a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        
+            <!-- EDUCATION (nasa baba) + SKILLS -->
+            <div class="cred-grid cred-below">
                 <ol class="timeline reveal" aria-label="Education">
                     <li>
                         <time>2024 – Present</time>
@@ -162,7 +217,7 @@
                         <p>Nieves Villarica National High School · Samal City, Davao del Norte</p>
                     </li>
                 </ol>
-
+        
                 <div class="skills-panel reveal">
                     <h4>Skills</h4>
                     <div class="chips">
@@ -170,12 +225,6 @@
                         <span>Git &amp; GitHub</span><span>Responsive Design</span>
                         <span>Vercel</span><span>Problem Solving</span>
                     </div>
-
-                    <h4>Certificates</h4>
-                    <ul class="cert-list">
-                        <li>Certificate name <small>Issuer · 2025</small></li>
-                        <li>Certificate name <small>Issuer · 2025</small></li>
-                    </ul>
                 </div>
             </div>
         </section>
@@ -191,7 +240,10 @@
             <!-- EDIT: replace titles, descriptions and links -->
             <div class="project-grid">
                 <article class="project-card reveal">
-                    <div class="project-thumb">JP</div>
+                    <div class="project-thumb">
+                        <img src="images/projects/chatapp.png" alt="Screenshot of my portfolio website" loading="lazy" onerror="this.remove()">
+                        <span class="project-fallback"></span>
+                    </div>
                     <div class="project-body">
                         <h3>Chat App</h3>
                         <p>This is an Expo project created with create-expo-app.</p>
@@ -204,7 +256,9 @@
                 </article>
 
                 <article class="project-card reveal">
-                    <div class="project-thumb">02</div>
+                    <div class="project-thumb">
+                        <img src="images/projects/anonspeak.png" alt="Portfolio website screenshot">
+                    </div>
                     <div class="project-body">
                         <h3>AnonSpeak</h3>
                         <p>AnonSpeak is a safe and anonymous platform designed to give students a voice and allow teachers to respond constructively to concerns and feedback.</p>
@@ -315,6 +369,23 @@
         <figure>
             <img id="lightboxImg" alt="">
             <figcaption id="lightboxCaption"></figcaption>
+        </figure>
+    </div>
+    
+    <!-- Project screenshot viewer -->
+    <div class="plb" id="plb" hidden role="dialog" aria-modal="true" aria-label="Project preview">
+        <button class="plb-close" id="plbClose" type="button" aria-label="Close preview">✕</button>
+    
+        <button class="lb-nav lb-prev" id="plbPrev" type="button" aria-label="Previous project">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="lb-nav lb-next" id="plbNext" type="button" aria-label="Next project">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+    
+        <figure>
+            <img id="plbImg" alt="">
+            <figcaption id="plbCap"></figcaption>
         </figure>
     </div>
 
