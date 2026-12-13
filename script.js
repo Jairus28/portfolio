@@ -606,3 +606,152 @@ lightbox.addEventListener("touchend", (e) => {
     swipeX = null;
     if (Math.abs(dx) > 50) showPhoto(viewerIndex + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
 }, { passive: true });
+
+// ORBITAL STARS: each layer is a ring of stars around the screen center
+function makeRing(count, rMin, rMax) {
+    return Array.from({ length: count }, () => {
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(rMin * rMin + Math.random() * (rMax * rMax - rMin * rMin));
+        const x = Math.round(Math.cos(ang) * r);
+        const y = Math.round(Math.sin(ang) * r);
+        const spread = Math.random() < 0.18 ? 1 : 0;
+        const a = (0.4 + Math.random() * 0.55).toFixed(2);
+        return `${x}px ${y}px 0 ${spread}px rgba(245, 242, 250, ${a})`;
+    }).join(",");
+}
+
+function buildStars() {
+    const R = Math.hypot(window.innerWidth, window.innerHeight) / 2;   // abot hanggang sulok ng screen
+    const bands = [[0, 0.3], [0.3, 0.55], [0.55, 0.8], [0.8, 1]];
+    const TOTAL = 280;                                                  // kabuuang bilang ng bituin
+
+    document.querySelectorAll(".bg-stars").forEach((el, i) => {
+        const [a, b] = bands[i] || [0, 1];
+        const count = Math.round(TOTAL * (b * b - a * a));
+        el.style.boxShadow = makeRing(count, a * R, b * R);
+    });
+}
+
+buildStars();
+let starTimer;
+window.addEventListener("resize", () => {
+    clearTimeout(starTimer);
+    starTimer = setTimeout(buildStars, 300);
+});
+// TESSERACT BACKGROUND (4D cube, light 2D canvas)
+(function () {
+    const canvas = document.getElementById("bgTesseract");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const root = document.documentElement;
+
+    const SPEED = 1;        // 0.4 = mabagal, 1 = normal, 2 = mabilis
+    const SCALE = 1;        // laki ng cube
+    const OPACITY = 0.85;   // 0.4 = mahina, 1 = buo
+    const CENTER_X = 0.5;   // 0.5 = gitna, 0.7 = mas nasa kanan
+
+    const P = "167,139,250", G = "53,184,120";
+
+    const verts = [];
+    for (let i = 0; i < 16; i++) verts.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1, i & 8 ? 1 : -1]);
+
+    const edges = [];
+    for (let i = 0; i < 16; i++) {
+        for (let j = i + 1; j < 16; j++) {
+            const d = i ^ j;
+            if (d && !(d & (d - 1))) edges.push([i, j, Math.log2(d)]);
+        }
+    }
+
+    let w, h, dpr, t = 0, last = 0, running = true;
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.lineCap = "round";
+    }
+
+    function draw(lite) {
+        ctx.clearRect(0, 0, w, h);
+
+        const a = t * 0.5 + window.scrollY * 0.0015;     // XW (umiikot din kapag nag-scroll)
+        const b = t * 0.37;                              // ZW
+        const c = t * 0.23 + mx * 0.9;                   // XY (sumusunod sa mouse)
+        const tilt = my * 0.7;                           // YZ (sumusunod sa mouse)
+        const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+        const cc = Math.cos(c), sc = Math.sin(c), ct = Math.cos(tilt), st = Math.sin(tilt);
+
+        const K = Math.min(w, h) * 1.6 * SCALE;
+        const cx = w * CENTER_X, cy = h * 0.5;
+
+        const pts = verts.map((v) => {
+            let x1 = v[0], y1 = v[1], z1 = v[2], w1 = v[3], n, m;
+            n = x1 * ca - w1 * sa; m = x1 * sa + w1 * ca; x1 = n; w1 = m;
+            n = z1 * cb - w1 * sb; m = z1 * sb + w1 * cb; z1 = n; w1 = m;
+            n = x1 * cc - y1 * sc; m = x1 * sc + y1 * cc; x1 = n; y1 = m;
+            n = y1 * ct - z1 * st; m = y1 * st + z1 * ct; y1 = n; z1 = m;
+
+            const f4 = 1 / (2.6 - w1);
+            const X = x1 * f4, Y = y1 * f4, Z = z1 * f4;
+            const f3 = 1 / (3.2 - Z);
+            return [cx + X * f3 * K, cy + Y * f3 * K, w1];
+        });
+
+        ctx.globalAlpha = OPACITY;
+
+        if (!lite) {                                     // malambot na glow
+            for (const e of edges) {
+                const A = pts[e[0]], B = pts[e[1]], d = (A[2] + B[2] + 2) / 4;
+                ctx.strokeStyle = `rgba(${e[2] % 2 ? P : G},${0.05 + d * 0.1})`;
+                ctx.lineWidth = 6 + d * 6;
+                ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+            }
+        }
+
+        for (const e of edges) {
+            const A = pts[e[0]], B = pts[e[1]], d = (A[2] + B[2] + 2) / 4;
+            ctx.strokeStyle = `rgba(${e[2] % 2 ? P : G},${0.25 + d * 0.65})`;
+            ctx.lineWidth = 0.8 + d * 1.5;
+            ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+        }
+
+        ctx.fillStyle = "rgba(245,242,250,0.9)";
+        for (const p of pts) {
+            const d = (p[2] + 1) / 2;
+            ctx.beginPath(); ctx.arc(p[0], p[1], 1.5 + d * 1.8, 0, 6.2832); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    function frame(now) {
+        requestAnimationFrame(frame);
+        if (!running) return;
+        const lite = root.classList.contains("lite");
+        if (now - last < (lite ? 33 : 16)) return;       // 30fps sa lite, 60fps sa normal
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        t += dt * SPEED;
+        mx += (tmx - mx) * 0.05;
+        my += (tmy - my) * 0.05;
+        draw(lite);
+    }
+
+    window.addEventListener("mousemove", (e) => { tmx = e.clientX / w - 0.5; tmy = e.clientY / h - 0.5; }, { passive: true });
+    window.addEventListener("mouseleave", () => { tmx = tmy = 0; });
+    document.addEventListener("visibilitychange", () => { running = !document.hidden; });
+
+    let timer;
+    window.addEventListener("resize", () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { resize(); if (reduceMotion) draw(true); }, 150);
+    });
+
+    resize();
+    if (reduceMotion) draw(true);                         // isang still frame lang
+    else requestAnimationFrame(frame);
+})();
