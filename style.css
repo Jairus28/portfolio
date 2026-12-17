@@ -2083,3 +2083,22 @@ body::after {
         var(--ring-dark) 360deg
     );
 }
+
+/* Walang umiikot na ilaw sa certificates, glass na lang */
+.cert-panel::before,
+.cert-halo,
+.cert-halo::before {
+    display: none;
+    animation: none;
+}
+
+.cert-panel {
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+}
+
+.cert-inner { background: transparent; }
